@@ -239,7 +239,7 @@
       b('home', 'home', 'الرئيسية'), b('search', 'explore', 'استكشاف'), b('plus', 'create', 'بوست جديد'),
       (() => { const x = b('heart', 'activity', 'الإشعارات'); x.classList.add('badge'); return x; })(), av));
   }
-  function topbar(...kids) { const t = $('topbar'); t.textContent = ''; t.append(...kids); }
+  function topbar(...kids) { const t = $('topbar'); t.textContent = ''; t.append(...kids.filter(k => k != null)); }
 
   function stopPoll() { if (timer) { clearInterval(timer); timer = null; } }
   function startPoll() {
