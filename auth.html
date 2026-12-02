@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الدخول - ميدو جرام</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{--bg:#fff;--ink:#000;--mut:#6b6b6b;--btn2:#f0f0f0}
+  @media (prefers-color-scheme: dark){:root{--bg:#0b0b0b;--ink:#fff;--mut:#9a9a9a;--btn2:#1c1c1c}}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:16px;padding:28px;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:center}
+  img.logo{width:96px;height:96px;border-radius:24px}
+  h1{font-size:1.4rem;margin:0}
+  p{color:var(--mut);margin:0;line-height:1.8;max-width:22rem}
+  a.btn{display:block;width:100%;max-width:22rem;padding:15px 20px;border-radius:16px;text-decoration:none;
+    background:var(--ink);color:var(--bg);font-weight:700;font-size:1.05rem}
+  a.sec{background:var(--btn2);color:var(--ink)}
+  .hide{display:none}
+</style>
+</head>
+<body>
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>ميدو جرام</h1>
+  <p id="msg">جاري تجهيز الدخول...</p>
+  <a id="open" class="btn hide" href="#">افتح التطبيق وكمّل الدخول</a>
+  <div id="codewrap" class="hide" style="width:100%;max-width:22rem">
+    <p style="margin:6px 0 4px">أو اكتب الكود ده جوه التطبيق:</p>
+    <div id="code" style="font-size:2rem;font-weight:800;letter-spacing:.18em;padding:14px;border:2px dashed currentColor;border-radius:14px"></div>
+    <p style="font-size:.85rem;margin-top:8px">افتح ميدو جرام، دوس «عندي كود دخول»، واكتب الكود. صالح ١٠ دقايق.</p>
+  </div>
+  <a id="web" class="btn sec hide" href="#">الدخول على المتصفح بدل كده</a>
+  <p id="hint" class="hide" style="font-size:.85rem">لو التطبيق مش عندك، استخدم زر المتصفح فوق.</p>
+<script>
+(function(){
+  var h = location.hash || '';
+  var p = new URLSearchParams(h.replace(/^#/, ''));
+  var at = p.get('access_token'), rt = p.get('refresh_token');
+  var msg = document.getElementById('msg');
+  var open = document.getElementById('open');
+  var web = document.getElementById('web');
+  var hint = document.getElementById('hint');
+  if (!at) {
+    msg.textContent = 'مفيش جلسة دخول هنا. افتح التطبيق وجرب تدخل تاني.';
+    web.classList.remove('hide');
+    web.href = 'https://mido-nour-tareeq.github.io/midogram/';
+    return;
+  }
+  open.href = 'com.mido.gram://auth' + h;
+  web.href = 'https://mido-nour-tareeq.github.io/midogram/' + h;
+  msg.textContent = 'خلصت خطوة جوجل. دوس الزرار تحت عشان تكمل جوه التطبيق.';
+  open.classList.remove('hide');
+  web.classList.remove('hide');
+  hint.classList.remove('hide');
+  try { open.click(); } catch (e) {}
+  // also mint a short one-time code so the app can sign in even if the app link is blocked
+  (async function(){
+    try{
+      var C = { url: 'https://rabfrxrnduavmfzhfema.supabase.co', key: 'sb_publishable_7J0ZPkbf0NS7A7Jg6LF20Q_l-KulvWV' };
+      var res = await fetch(C.url + '/rest/v1/rpc/chat_login_code_create', {
+        method: 'POST',
+        headers: { apikey: C.key, Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_refresh: rt || '' })
+      });
+      if (!res.ok) return;
+      var code = await res.json();
+      if (typeof code !== 'string' || !code) return;
+      document.getElementById('code').textContent = code;
+      document.getElementById('codewrap').classList.remove('hide');
+    }catch(e){}
+  })();
+})();
+</script>
+</body>
+</html>
